@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+*.egg-info/
+# outputs (regenerate with make)
+results/
+# patient data and filled clinical sheets never go in git
+data/*
+!data/templates/
+data/templates/*
+!data/templates/.gitkeep
+*.jpg
+*.png
+*.xlsx

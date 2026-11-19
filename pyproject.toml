@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scd-oct"
+version = "0.1.0"
+description = "Retinal thinning in sickle cell disease from exported OCT B-scans"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "pillow", "matplotlib", "openpyxl"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
