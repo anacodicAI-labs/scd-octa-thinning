@@ -73,6 +73,42 @@ overlays before reporting results.
 Zeiss Cirrus exports carry no calibrated scale bar and are excluded from the
 thickness analysis.
 
+## Second cohort: cropped B-scan exports
+
+A second cohort is supplied as one cropped image per patient and position,
+named `<patient>-<1..4>`, with a wide label sheet (one row per patient, one
+column per position). The crops keep the B-scan panel of the report at a range
+of display zooms; a few keep the whole report.
+
+```
+ cropped B-scan                 wide label sheet (xlsx)
+        |                               |
+  1 index        <patient>-<k> -> patient, eye, location; join labels
+        |
+  2 parse        200 um bar -> axial um/px, measured per file so that
+                 files at different zooms are comparable;
+                 scale bar, report text and fundus panel removed
+        |
+  3 segment      ILM and Bruch's membrane (same code as the main pipeline)
+        |
+  4 measure      thickness in um: summary statistics, temporal and nasal
+                 halves, and a profile at fixed fractions of the scan width
+        |
+  5 classify     same models and protocols
+```
+
+```bash
+make cohort2_index    C2_ROOT=<image dir> C2_LABELS=<label xlsx>
+make cohort2_features
+make cohort2_ab_test
+```
+
+These exports carry no lateral calibration: the scan line and the measurement
+markers live on the fundus panel, which the crop removes, so there is no way to
+convert columns to microns. The features are therefore axial-only, and the
+region and region-of-interest features of the main pipeline are not available.
+Configurations whose columns are missing are skipped rather than run.
+
 ## Validation against clinical references
 
 ```bash

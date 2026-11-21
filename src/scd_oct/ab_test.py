@@ -41,7 +41,15 @@ from scipy.stats import wilcoxon
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, StratifiedKFold, train_test_split
 
 from .evaluate import load
-from .train import FEATURE_SETS, SEGMENTS, k_scan_table, metrics_row, model_grid, segment_table
+from .train import (
+    FEATURE_SETS,
+    SEGMENTS,
+    ST_FEATURES,
+    k_scan_table,
+    metrics_row,
+    model_grid,
+    segment_table,
+)
 
 ARMS = ("A_dup_then_split", "A0_scan_split", "B_patient_split", "B_patient_split_os")
 REFERENCE_ARM = "B_patient_split"
@@ -109,11 +117,21 @@ def one_run(arm, model, X, y, g, seed):
 
 
 def configurations(df):
-    for fset in ("paper_regions", "thickness"):
+    """Configurations this cohort's feature table can support.
+
+    A cohort whose exports lack lateral calibration has no region or
+    region-of-interest features, so those configurations are skipped rather
+    than run on missing columns.
+    """
+    available = set(df.columns)
+    for fset in ("paper_regions", "thickness", "cropped_thickness"):
         feats = FEATURE_SETS[fset]
+        if not set(feats) <= available:
+            continue
         yield f"4_scans/{fset}", k_scan_table(df, 4, feats), feats
-    t, feats = segment_table(df, SEGMENTS["ST_both_eyes"])
-    yield "ST_both_eyes/location_thickness", t, feats
+    if set(ST_FEATURES) <= available:
+        t, feats = segment_table(df, SEGMENTS["ST_both_eyes"])
+        yield "ST_both_eyes/location_thickness", t, feats
 
 
 def summarise(runs: pd.DataFrame) -> pd.DataFrame:

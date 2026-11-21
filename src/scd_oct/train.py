@@ -61,7 +61,20 @@ SCAN_ID = {("OD", "foveal"): 1, ("OD", "ST"): 2, ("OS", "foveal"): 3, ("OS", "ST
 PAPER_REGION_FEATURES = ["segment_id"] + [f"region{k}_pixels" for k in range(1, 5)] + [
     f"region{k}_area_mm2" for k in range(1, 5)]
 THICKNESS_FEATURES = ["segment_id", "roi_thick", "thick_mean", "thick_p10", "temporal_nasal_ratio"]
-FEATURE_SETS = {"paper_regions": PAPER_REGION_FEATURES, "thickness": THICKNESS_FEATURES}
+# Axial-only thickness features, for exports that carry a scale bar but no
+# lateral calibration (see scd_oct.cropped_bscan). Positions are fractions of
+# the scan width, ordered temporal -> nasal.
+CROPPED_THICKNESS_FEATURES = [
+    "segment_id", "thick_mean", "thick_median", "thick_p10", "thick_p25",
+    "thick_p75", "thick_min", "thick_max", "thick_std", "thick_centre",
+    "thick_temporal_half", "thick_nasal_half", "temporal_nasal_ratio",
+] + [f"prof{k:02d}" for k in range(1, 12)]
+
+FEATURE_SETS = {
+    "paper_regions": PAPER_REGION_FEATURES,
+    "thickness": THICKNESS_FEATURES,
+    "cropped_thickness": CROPPED_THICKNESS_FEATURES,
+}
 
 FOVEAL_FEATURES = [
     "roi_thick", "fovea_min", "inner_temporal", "inner_nasal", "outer_temporal",

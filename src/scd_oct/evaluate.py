@@ -37,8 +37,10 @@ from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, train_te
 
 from .train import (
     FEATURE_SETS,
+    FOVEAL_FEATURES,
     SCAN_ID,
     SEGMENTS,
+    ST_FEATURES,
     bootstrap_auc_ci,
     k_scan_table,
     metrics_row,
@@ -52,7 +54,11 @@ MODELS = ("logistic", "knn", "random_forest")
 
 def load(features: Path, include_qc_fail: bool = False) -> pd.DataFrame:
     df = pd.read_csv(features)
-    df = df[df["has_label"] & (df["vendor_detected"] == "heidelberg")]
+    df = df[df["has_label"]]
+    if "vendor_detected" in df.columns:
+        # present when the vendor is read from a full report export; cropped
+        # B-scan exports carry no vendor banner, so the column is absent
+        df = df[df["vendor_detected"] == "heidelberg"]
     if not include_qc_fail:
         df = df[df["qc_pass"]]
     df = df.copy()
@@ -62,9 +68,18 @@ def load(features: Path, include_qc_fail: bool = False) -> pd.DataFrame:
 
 
 def configurations(df: pd.DataFrame):
-    """(name, table, feature list) for the configurations we evaluate."""
+    """(name, table, feature list) for the configurations we evaluate.
+
+    Only the configurations this cohort's feature table supports: exports
+    without lateral calibration have no region or region-of-interest columns.
+    """
+    available = set(df.columns)
     for fset, feats in FEATURE_SETS.items():
+        if not set(feats) <= available:
+            continue
         yield f"4_scans/{fset}", k_scan_table(df, 4, feats), feats
+    if not set(FOVEAL_FEATURES + ST_FEATURES) <= available:
+        return
     for name in ("fovea_both_eyes", "ST_both_eyes", "eye_fovea_plus_ST"):
         t, feats = segment_table(df, SEGMENTS[name])
         yield f"{name}/location_thickness", t, feats
